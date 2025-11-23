@@ -1,116 +1,169 @@
-# Security Guidelines for codeguide-starter
+# Security Guidelines for FilmPulse AI
 
-This document defines mandatory security principles and implementation best practices tailored to the **codeguide-starter** repository. It aligns with Security-by-Design, Least Privilege, Defense-in-Depth, and other core security tenets. All sections reference specific areas of the codebase (e.g., `/app/api/auth/route.ts`, CSS files, environment configuration) to ensure practical guidance.
-
----
-
-## 1. Security by Design
-
-• Embed security from day one: review threat models whenever adding new features (e.g., new API routes, data fetching).
-• Apply “secure defaults” in Next.js configuration (`next.config.js`), enabling strict mode and disabling debug flags in production builds.
-• Maintain a security checklist in your PR template to confirm that each change has been reviewed against this guideline.
+This document defines the security principles and best practices tailored for the FilmPulse AI platform. It covers every layer of the application—from user authentication to infrastructure—to ensure a secure, resilient, and maintainable system by design.
 
 ---
 
-## 2. Authentication & Access Control
+## 1. Authentication & Access Control
 
-### 2.1 Password Storage
-- Use **bcrypt** (or Argon2) with a per-user salt to hash passwords in `/app/api/auth/route.ts`.
-- Enforce a strong password policy on both client and server: minimum 12 characters, mixed case, numbers, and symbols.
+- **Supabase Auth Integration**  
+  • Enforce strong password policies (minimum length, complexity).  
+  • Store passwords using Argon2 or bcrypt with unique salts.  
+  • Implement email verification and account lockout after repeated failed logins.  
 
-### 2.2 Session Management
-- Issue sessions via Secure, HttpOnly, SameSite=strict cookies. Do **not** expose tokens to JavaScript.
-- Implement absolute and idle timeouts. For example, invalidate sessions after 30 minutes of inactivity.
-- Protect against session fixation by regenerating session IDs after authentication.
+- **Session Management**  
+  • Issue secure, unpredictable session tokens.  
+  • Set cookies with `HttpOnly`, `Secure`, and `SameSite=Strict` attributes.  
+  • Configure idle (e.g., 15 min) and absolute timeouts (e.g., 24 h).  
+  • Provide a logout endpoint to invalidate sessions.
 
-### 2.3 Brute-Force & Rate Limiting
-- Apply rate limiting at the API layer (e.g., using `express-rate-limit` or Next.js middleware) on `/api/auth` to throttle repeated login attempts.
-- Introduce exponential backoff or temporary lockout after N failed attempts.
+- **Role-Based Access Control (RBAC)**  
+  • Define roles: `admin`, `moderator`, `user`.  
+  • Enforce server-side permission checks on every Express.js route.  
+  • Validate JWT claims (`exp`, `aud`, `iss`) and reject tokens signed with `none`.
 
-### 2.4 Role-Based Access Control (Future)
-- Define user roles in your database model (e.g., `role = 'user' | 'admin'`).
-- Enforce server-side authorization checks in every protected route (e.g., in `dashboard/layout.tsx` loader functions).
-
----
-
-## 3. Input Handling & Processing
-
-### 3.1 Validate & Sanitize All Inputs
-- On **client** (`sign-up/page.tsx`, `sign-in/page.tsx`): perform basic format checks (email regex, password length).
-- On **server** (`/app/api/auth/route.ts`): re-validate inputs with a schema validator (e.g., `zod`, `Joi`).
-- Reject or sanitize any unexpected fields to prevent injection attacks.
-
-### 3.2 Prevent Injection
-- If you introduce a database later, always use parameterized queries or an ORM (e.g., Prisma) rather than string concatenation.
-- Avoid dynamic `eval()` or template rendering with unsanitized user input.
-
-### 3.3 Safe Redirects
-- When redirecting after login or logout, validate the target against an allow-list to prevent open redirects.
+- **Multi-Factor Authentication (MFA)**  
+  • Offer optional TOTP or SMS-based second factors for privileged roles.  
+  • Store MFA secrets securely and require MFA upon critical actions (e.g., password change).
 
 ---
 
-## 4. Data Protection & Privacy
+## 2. Input Handling & Injection Protection
 
-### 4.1 Encryption & Secrets
-- Enforce HTTPS/TLS 1.2+ for all front-end ↔ back-end communications.
-- Never commit secrets—use environment variables and a secrets manager (e.g., AWS Secrets Manager, Vault).
+- **Sanitize and Validate All Inputs**  
+  • Use a validation library (e.g., `zod`, `Joi`) for API payloads.  
+  • Whitelist expected fields, types, and value ranges.  
+  • Reject or sanitize unexpected payloads before Drizzle ORM usage.
 
-### 4.2 Sensitive Data Handling
-- Do ​not​ log raw passwords, tokens, or PII in server logs. Mask or redact any user identifiers.
-- If storing PII in `data.json` or a future database, classify it and apply data retention policies.
+- **Prevent SQL Injection**  
+  • Use Drizzle ORM’s parameterized queries exclusively.  
+  • Never interpolate raw user input into SQL strings.
 
----
+- **Prevent XSS & CSRF**  
+  • Escape/encode dynamic content in React templates.  
+  • Implement a strict Content Security Policy (CSP).  
+  • Use anti-CSRF tokens on all state-changing endpoints.
 
-## 5. API & Service Security
-
-### 5.1 HTTPS Enforcement
-- In production, redirect all HTTP traffic to HTTPS (e.g., via Vercel’s redirect rules or custom middleware).
-
-### 5.2 CORS
-- Configure `next.config.js` or API middleware to allow **only** your front-end origin (e.g., `https://your-domain.com`).
-
-### 5.3 API Versioning & Minimal Exposure
-- Version your API routes (e.g., `/api/v1/auth`) to handle future changes without breaking clients.
-- Return only necessary fields in JSON responses; avoid leaking internal server paths or stack traces.
+- **Secure File Uploads** (if applicable)  
+  • Validate file type, extension, and size on the server.  
+  • Store uploads outside the webroot or in object storage with restricted permissions.  
+  • Scan files for malware prior to processing.
 
 ---
 
-## 6. Web Application Security Hygiene
+## 3. Data Protection & Privacy
 
-### 6.1 CSRF Protection
-- Use anti-CSRF tokens for any state-changing API calls. Integrate Next.js CSRF middleware or implement synchronizer tokens stored in cookies.
+- **Encryption In Transit & At Rest**  
+  • Enforce HTTPS/TLS 1.2+ for all frontend–backend and backend–database connections.  
+  • Enable PostgreSQL’s data-at-rest encryption features (e.g., managed Supabase encryption at rest).
 
-### 6.2 Security Headers
-- In `next.config.js` (or a custom server), add these headers:
-  - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
-  - `X-Content-Type-Options: nosniff`
-  - `X-Frame-Options: DENY`
-  - `Referrer-Policy: no-referrer-when-downgrade`
-  - `Content-Security-Policy`: restrict script/style/src to self and trusted CDNs.
+- **Secrets Management**  
+  • Store API keys (Supabase, Google Gemini) in a secrets manager (e.g., HashiCorp Vault, AWS Secrets Manager).  
+  • Avoid embedding secrets in code or Git. Use environment variables and CI/CD secrets stores.
 
-### 6.3 Secure Cookies
-- Set `Secure`, `HttpOnly`, `SameSite=Strict` on all cookies. Avoid storing sensitive data in `localStorage`.
+- **Least Privilege for Database**  
+  • Grant each database role only the necessary permissions (e.g., read/write on `reviews`, read-only on lookup tables).  
+  • Rotate database credentials periodically.
 
-### 6.4 Prevent XSS
-- Escape or encode all user-supplied data in React templates. Avoid `dangerouslySetInnerHTML` unless content is sanitized.
-
----
-
-## 7. Infrastructure & Configuration Management
-
-- Harden your hosting environment (e.g., Vercel/Netlify) by disabling unnecessary endpoints (GraphQL/GraphiQL playgrounds in production).
-- Rotate secrets and API keys regularly via your secrets manager.
-- Maintain minimal privileges: e.g., database accounts should only have read/write on required tables.
-- Keep Node.js, Next.js, and all system packages up to date.
+- **PII Handling & Compliance**  
+  • Collect only necessary user data.  
+  • Mask or redact sensitive fields in logs.  
+  • Implement data-subject requests (GDPR/CCPA) for deletion or export.
 
 ---
 
-## 8. Dependency Management
+## 4. API & Service Security
 
-- Commit and maintain `package-lock.json` to guarantee reproducible builds.
-- Integrate a vulnerability scanner (e.g., GitHub Dependabot, Snyk) to monitor and alert on CVEs in dependencies.
-- Trim unused packages; each added library increases the attack surface.
+- **Enforce HTTPS**  
+  • Redirect all HTTP traffic to HTTPS.  
+  • Use HSTS (`Strict-Transport-Security` header).
+
+- **Rate Limiting & Throttling**  
+  • Implement per-IP and per-user rate limits on login, review posting, recommendation endpoints.  
+  • Return generic error messages when rate limits are exceeded.
+
+- **CORS Configuration**  
+  • Allow only trusted origins (your Vite frontend domain).  
+  • Restrict allowed methods (`GET`, `POST`, `PUT`, `DELETE`) per endpoint.
+
+- **Minimal Data Exposure**  
+  • Respond with the least information necessary (e.g., avoid returning password hashes or internal IDs).  
+  • Paginate large dataset responses to prevent excessive data leaks.
+
+- **API Versioning**  
+  • Prefix routes with `/v1/`, `/v2/` to manage breaking changes securely.
 
 ---
 
-Adherence to these guidelines will ensure that **codeguide-starter** remains secure, maintainable, and resilient as it evolves. Regularly review and update this document to reflect new threats and best practices.
+## 5. Web Application Security Hygiene
+
+- **Security Headers**  
+  • `Content-Security-Policy` to restrict resources and inline scripts.  
+  • `X-Frame-Options: DENY` to prevent clickjacking.  
+  • `X-Content-Type-Options: nosniff`.  
+  • `Referrer-Policy: strict-origin-when-cross-origin`.
+
+- **Cookie Security**  
+  • Leverage `HttpOnly`, `Secure`, and `SameSite` attributes for all session and CSRF cookies.
+
+- **Client-Side Storage**  
+  • Avoid storing sensitive tokens in `localStorage`.  
+  • Use in-memory storage or secure, short-lived cookies.
+
+- **Subresource Integrity (SRI)**  
+  • Apply SRI checks on any third-party CDN assets (scripts, styles).
+
+---
+
+## 6. Infrastructure & Configuration Management
+
+- **Container Hardening**  
+  • Build Docker images with minimal base images (e.g., `node:18-alpine`).  
+  • Run processes as non-root users.  
+  • Scan images with tools like Trivy or Clair.
+
+- **Server & Network Hardening**  
+  • Disable unused ports and services on deployment hosts.  
+  • Enforce firewall rules (e.g., only expose 80/443).  
+  • Keep host OS and Docker runtime patched.
+
+- **Configuration Management**  
+  • Use environment-based configuration files, encrypted at rest.  
+  • Remove debug flags in production builds.
+
+---
+
+## 7. Dependency Management & CI/CD Security
+
+- **Secure Dependencies**  
+  • Vet all npm packages (React, Express, Drizzle).  
+  • Enable automated dependency scanning (e.g., GitHub Dependabot).  
+  • Maintain lockfiles (`package-lock.json`) for deterministic installs.
+
+- **CI/CD Pipeline**  
+  • Integrate static analysis (ESLint, TypeScript strict mode) and SAST tools.  
+  • Run automated unit, integration, and E2E tests on each pull request.  
+  • Scan Docker images and code for known vulnerabilities before deployment.
+
+- **Deployment Controls**  
+  • Use least-privilege service accounts for deployments to Railway/Render.  
+  • Require pull request reviews and approvals for changes to critical configurations.
+
+---
+
+## 8. AI Service Security Considerations
+
+- **Google Gemini Integration**  
+  • Proxy all calls through your Express backend; never expose the API key to the browser.  
+  • Validate and sanitize prompts and inputs before sending to the AI service.  
+  • Rate-limit AI endpoints and monitor for anomalous usage.
+
+- **Moderation & Privacy**  
+  • Use AI moderation for user-generated reviews and comments.  
+  • Log moderation decisions (without PII) for auditing.
+
+---
+
+## Conclusion
+
+By following these guidelines, the FilmPulse AI team will build a secure, reliable, and maintainable platform. Security is an ongoing process—regularly review, test, and update controls to address emerging threats and maintain user trust.

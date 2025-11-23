@@ -1,90 +1,116 @@
-# Tech Stack Document
+# FilmPulse AI — Tech Stack Document
 
-This document explains the key technologies chosen for the **codeguide-starter** project. It’s written in everyday language so anyone—technical or not—can understand why each tool was picked and how it supports the application.
+This document explains the technologies chosen for the FilmPulse AI project in everyday language. It’s designed so that anyone—technical or not—can understand why each tool or framework was picked, and how it contributes to the overall experience.
 
 ## 1. Frontend Technologies
-The frontend is everything the user sees and interacts with. For this project, we’ve used:
 
-- **Next.js (App Router)**
-  - A React framework that makes page routing, server-side rendering, and API routes very simple.
-  - Enhances user experience by pre-rendering pages on the server or at build time, leading to faster initial load.
-- **React 18**
-  - The underlying library for building user interfaces with reusable components.
-  - Provides a smooth, interactive experience thanks to its virtual DOM and modern hooks.
-- **TypeScript**
-  - A superset of JavaScript that adds types (labels for data).
-  - Helps catch errors early during development and makes the code easier to maintain.
-- **CSS (globals.css & theme.css)**
-  - **globals.css** applies base styles (fonts, colors, resets) across the entire app.
-  - **dashboard/theme.css** defines the look and feel specific to the dashboard area.
-  - This separation keeps styles organized and avoids accidental style conflicts.
+We built the user-facing part of the app with modern tools that ensure fast loading, consistent styling, and easy feature additions.
 
-By combining these tools, we have a clear structure (Next.js folders for pages and layouts), safer code (TypeScript), and flexible styling with vanilla CSS.
+- React 19 + TypeScript
+  • A popular library for building interactive web pages. TypeScript adds type checking, which helps catch mistakes early.
+  • Provides component-based structure, so we can break the UI into reusable pieces (buttons, cards, forms).
+
+- Vite
+  • A fast build tool and development server that makes page reloading nearly instant as you code.
+  • Helps us ship updates quickly and keeps the developer experience smooth.
+
+- Tailwind CSS v4
+  • A utility-first styling approach that lets us write concise CSS classes in our markup.
+  • Ensures a consistent look and feel without writing long custom style sheets.
+
+- shadcn/ui
+  • A ready-made component library built on top of Tailwind CSS.
+  • We customize these components to match the desired Apple-style design (glass morphism, rounded corners, refined color palettes).
+
+- next-themes
+  • Manages light and dark mode across the entire app.
+  • Remembers user preferences and toggles themes without page reloads.
+
+- Framer Motion
+  • A library for smooth animations and micro-interactions.
+  • Adds polish to transitions (modals opening, list items appearing) and makes the app feel alive.
 
 ## 2. Backend Technologies
-The backend handles data, user accounts, and the logic behind the scenes. Our choices here are:
 
-- **Next.js API Routes**
-  - Allows us to write server-side code (`route.ts` files) alongside our frontend in the same project.
-  - Runs on Node.js, so we can handle requests like sign-up, sign-in, and data fetching in one place.
-- **Node.js Runtime**
-  - The JavaScript environment on the server that executes our API routes.
-- **bcrypt** (npm package)
-  - A library for hashing passwords securely before storing them.
-  - Ensures that even if someone got access to our data, raw passwords aren’t visible.
-- **(Optional) NextAuth.js or JWT**
-  - While this starter kit shows a custom authentication flow, it can easily integrate services like NextAuth.js for email-based login or JWT (JSON Web Tokens) for stateless sessions.
+The server side handles data storage, user authentication, and AI integrations. It’s built to be reliable, secure, and easy to extend.
 
-These components work together to receive user credentials, verify or store them securely, manage sessions or tokens, and deliver protected data back to the frontend.
+- Node.js + Express.js
+  • A widely used server platform (Node.js) paired with a minimal web framework (Express.js).
+  • Handles HTTP requests, routes, and middleware to process data and talk to the database.
+
+- Drizzle ORM + PostgreSQL (via Supabase)
+  • Drizzle ORM gives us a clear, type-safe way to define database tables and run queries in TypeScript.
+  • PostgreSQL is a stable, feature-rich relational database. Supabase provides a hosted PostgreSQL instance plus easy authentication.
+
+- Supabase Auth
+  • Manages user sign-up, login, and session handling.
+  • Supports social logins (Google, GitHub) and email/password flows, fitting our security requirements.
+
+- Google Gemini API Integration
+  • Powers AI features such as personalized film recommendations, news summarization, and comment moderation.
+  • We call Gemini API endpoints from our Express routes, then store or return the results as needed.
 
 ## 3. Infrastructure and Deployment
-Infrastructure covers where and how we host the app, as well as how changes get delivered:
 
-- **Git & GitHub**
-  - Version control system (Git) and remote hosting (GitHub) keep track of all code changes and allow team collaboration.
-- **Vercel (or Netlify)**
-  - A popular hosting service optimized for Next.js, with one-click deployments and global content delivery.
-  - Automatically rebuilds and deploys the site whenever code is pushed to the main branch.
-- **GitHub Actions (CI/CD)**
-  - Automates tasks like linting (ESLint), formatting (Prettier), and running any tests you add.
-  - Ensures that only clean, tested code goes live.
+To ensure reliable deployments and easy scaling, we use containerization and automated pipelines.
 
-Together, these tools provide a reliable, scalable setup where every code change is tested and deployed quickly, with minimal manual work.
+- Docker & Docker Compose
+  • Packages the frontend and backend into self-contained containers.
+  • Makes local development consistent ("it works on my machine") and simplifies cloud deployment.
+
+- Hosting Platforms: Railway or Render
+  • Cloud services that can run our Docker containers with minimal setup.
+  • Handle load balancing, automatic restarts, and basic monitoring out of the box.
+
+- Version Control: GitHub
+  • Stores our code securely, tracks changes, and allows collaboration.
+
+- CI/CD: GitHub Actions
+  • Automates testing, building Docker images, and deploying to our chosen hosting platform.
+  • Ensures new code passes tests and gets deployed smoothly without manual steps.
 
 ## 4. Third-Party Integrations
-While this starter kit is minimal by design, it already includes or can easily add:
 
-- **bcrypt**
-  - For secure password hashing (included as an npm dependency).
-- **NextAuth.js** (optional)
-  - A full-featured authentication library supporting email/password, OAuth, and more.
-- **Sentry or LogRocket** (optional)
-  - For real-time error tracking and performance monitoring in production.
+We rely on specialized services to accelerate development and add powerful features.
 
-These integrations help extend the app’s capabilities without building every feature from scratch.
+- Supabase Auth
+  • Outsources secure user management, password resets, and social auth flows.
+
+- Google Gemini API
+  • Brings advanced AI capabilities (recommendations, text analysis) without building our own machine-learning infrastructure.
+
+- Testing Frameworks (in development)
+  • Vitest for unit tests (front and back end).
+  • Playwright or Cypress for end-to-end tests to simulate real user journeys (sign-up, post a review).
 
 ## 5. Security and Performance Considerations
-We’ve baked in several measures to keep users safe and the app running smoothly:
 
-Security:
-- Passwords are never stored in plain text—bcrypt hashes them with a random salt.
-- API routes can implement CSRF protection and input validation to block malicious requests.
-- Session tokens or cookies are marked secure and HttpOnly to prevent theft via JavaScript.
+Protecting user data and keeping the app fast are top priorities.
 
-Performance:
-- Server-side rendering (SSR) and static site generation (SSG) in Next.js deliver pages faster.
-- Code splitting and lazy-loaded components ensure users only download what they need.
-- Global CSS and theme files are small and cached by the browser for quick repeat visits.
+- Authentication & Authorization
+  • Supabase Auth handles secure sessions, token storage, and role-based access control.
 
-These strategies work together to give users a fast, secure experience every time.
+- Data Protection
+  • Environment variables store API keys and database credentials, so they never appear in the code.
+  • Server-only logic (API keys, moderation calls) never reaches the browser.
+
+- Input Validation & Sanitization
+  • Checks on both frontend and backend to prevent malicious content (XSS attacks) in reviews or comments.
+
+- Type Safety
+  • TypeScript across the stack reduces runtime errors and speeds up development.
+
+- Performance Optimizations
+  • Code splitting and lazy loading for React pages.
+  • Skeleton loaders for slower network calls.
+  • Small, focused Docker containers for faster startup times.
 
 ## 6. Conclusion and Overall Tech Stack Summary
-In building **codeguide-starter**, we chose technologies that:
 
-- Align with modern web standards (Next.js, React, TypeScript).
-- Provide a clear, file-based project structure for rapid onboarding.
-- Offer built-in support for server-side rendering, API routes, and static assets.
-- Emphasize security through password hashing, session management, and safe defaults.
-- Enable easy scaling and future enhancements via modular code and optional integrations.
+FilmPulse AI combines a modern, component-driven frontend with a robust, type-safe backend to deliver a polished user experience. Our choices—React with Vite, Tailwind CSS, shadcn/ui, Node.js/Express, Drizzle ORM, PostgreSQL, and Docker—ensure that the app is:
 
-This stack strikes a balance between simplicity for newcomers and flexibility for experienced teams. It accelerates development of a secure authentication flow and a polished dashboard, while leaving room to plug in databases, test suites, and advanced features as the project grows.
+- **Fast and Responsive:** Instant dev feedback with Vite, smooth animations with Framer Motion, and optimized production builds.
+- **Secure and Reliable:** Supabase Auth, environment-based secrets, and validated inputs protect user data.
+- **Scalable and Maintainable:** TypeScript, clear separation of concerns, and containerization make it easy to add features or spin up new environments.
+
+Unique aspects that set us apart include the seamless Apple-style UI customization via shadcn/ui, the type-safe database layer with Drizzle ORM, and AI-powered features through the Google Gemini API. Together, these technologies form a solid foundation for the FilmPulse AI platform now and into the future.
