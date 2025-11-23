@@ -1,117 +1,102 @@
-# Project Requirements Document: codeguide-starter
-
----
+# FilmPulse AI Project Requirements Document (PRD)
 
 ## 1. Project Overview
 
-The **codeguide-starter** project is a boilerplate web application that provides a ready-made foundation for any web project requiring secure user authentication and a post-login dashboard. It sets up the common building blocks—sign-up and sign-in pages, API routes to handle registration and login, and a simple dashboard interface driven by static data. By delivering this skeleton, it accelerates development time and ensures best practices are in place from day one.
+FilmPulse AI is a modern, full-stack web application designed to help film enthusiasts discover, review, and interact around movies in one polished platform. It solves the problem of fragmented film information—reviews, ratings, news summaries, and personalized recommendations—by centralizing content in a visually consistent, interactive environment. Key AI-driven services (recommendations, news summarization, comment moderation) deliver fresh insights without forcing users to visit multiple sites or sift through noisy data.
 
-This starter kit is being built to solve the friction developers face when setting up repeated common tasks: credential handling, session management, page routing, and theming. Key objectives include: 1) delivering a fully working authentication flow (registration & login), 2) providing a gated dashboard area upon successful login, 3) establishing a clear, maintainable project structure using Next.js and TypeScript, and 4) demonstrating a clean theming approach with global and section-specific CSS. Success is measured by having an end-to-end login journey in under 200 lines of code and zero runtime type errors.
-
----
+This project is being built to provide a seamless, Apple-inspired user experience—complete with glassmorphism, smooth animations, and dark/light theming—while leveraging cutting-edge technologies like React + Vite, Express + Node, Supabase Auth, Drizzle ORM, and Google’s Gemini API. Our success criteria include fast load times, rock-solid security, high availability, and strong user engagement metrics (e.g., average session length, review submissions, daily active users).
 
 ## 2. In-Scope vs. Out-of-Scope
 
 ### In-Scope (Version 1)
-- User registration (sign-up) form with validation
-- User login (sign-in) form with validation
-- Next.js API routes under `/api/auth/route.ts` handling:
-  - Credential validation
-  - Password hashing (e.g., bcrypt)
-  - Session creation or JWT issuance
-- Protected dashboard pages under `/dashboard`:
-  - `layout.tsx` wrapping dashboard content
-  - `page.tsx` rendering static data from `data.json`
-- Global application layout in `/app/layout.tsx`
-- Basic styling via `globals.css` and `dashboard/theme.css`
-- TypeScript strict mode enabled
+- User registration, login, and session management via Supabase Auth (email/password + social login flows).
+- Separate user dashboard ("My Favorites", watchlists, personal recommendations) and admin dashboard (content moderation, analytics).
+- Film catalog CRUD operations: list, search, filter, and view detailed film pages.
+- User reviews and ratings: submit, edit, delete, and display reviews.
+- AI-powered features:
+  - **Recommendations**: personalized film suggestions via Google Gemini API.
+  - **News Summarization**: brief, AI-generated digests of film news articles.
+  - **Comment Moderation**: automatic content checks to filter offensive or spammy reviews.
+- Responsive, component-driven UI using React, Tailwind CSS, shadcn/ui, and Framer Motion for animations.
+- Light/dark theming with next-themes and persistent theme choice.
+- PostgreSQL database managed through Drizzle ORM (type-safe schemas for users, films, reviews, etc.).
+- Containerized frontend and backend with Docker & docker-compose for easy local development and deployment.
 
 ### Out-of-Scope (Later Phases)
-- Integration with a real database (PostgreSQL, MongoDB, etc.)
-- Advanced authentication flows (password reset, email verification, MFA)
-- Role-based access control (RBAC)
-- Multi-tenant or white-label theming
-- Unit, integration, or end-to-end testing suites
-- CI/CD pipeline and production deployment scripts
-
----
+- Native mobile apps (iOS/Android).
+- Multi-language support and localization.
+- Offline access or progressive web app features.
+- Advanced analytics dashboards (beyond basic metrics).
+- Third-party film database integrations (e.g., TMDB API)—initial data will be seeded manually or via custom scripts.
+- Recommendation tuning (e.g., A/B testing of AI prompts).
 
 ## 3. User Flow
 
-A new visitor lands on the root URL and sees a welcome page with options to **Sign Up** or **Sign In**. If they choose Sign Up, they fill in their email, password, and hit “Create Account.” The form submits to `/api/auth/route.ts`, which hashes the password, creates a new user session or token, and redirects them to the dashboard. If any input is invalid, an inline error message explains the issue (e.g., “Password too short”).
+A new visitor lands on the FilmPulse AI homepage, where they can browse a featured film carousel and top-rated reviews. They click “Sign Up,” register with email/password (or use Google/OAuth), and then are redirected to their personal dashboard. Here they see a welcome message, their watchlist (initially empty), and “Suggested for You” films powered by the AI recommendation engine.
 
-Once authenticated, the user is taken to the `/dashboard` route. Here they see a sidebar or header defined by `dashboard/layout.tsx`, and the main panel pulls in static data from `data.json`. They can log out (if that control is present), but otherwise their entire session is managed by server-side cookies or tokens. Returning users go directly to Sign In, submit credentials, and upon success they land back on `/dashboard`. Any unauthorized access to `/dashboard` redirects back to Sign In.
-
----
+From the dashboard, the user searches for a movie title via the search bar. On the film’s detail page, they read the synopsis and AI-generated news summary, check peer reviews, and add the movie to their watchlist. After watching, they return to submit a review—this triggers the comment moderation service, and once approved, the review appears under the film’s reviews section. An admin user can log in to the admin dashboard to view moderation queues, user analytics, and manage content.
 
 ## 4. Core Features
 
-- **Sign-Up Page (`/app/sign-up/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Sign-In Page (`/app/sign-in/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Authentication API (`/app/api/auth/route.ts`)**: Handles both registration and login based on HTTP method, integrates password hashing (bcrypt) and session or JWT logic.
-- **Global Layout (`/app/layout.tsx` + `globals.css`)**: Shared header, footer, and CSS resets across all pages.
-- **Dashboard Layout (`/app/dashboard/layout.tsx` + `dashboard/theme.css`)**: Sidebar or top nav for authenticated flows, section-specific styling.
-- **Dashboard Page (`/app/dashboard/page.tsx`)**: Reads `data.json`, renders it as cards or tables.
-- **Static Data Source (`/app/dashboard/data.json`)**: Example dataset to demo dynamic rendering.
-- **TypeScript Configuration**: `tsconfig.json` with strict mode and path aliases (if any).
-
----
+- **Authentication & Authorization**: Secure Supabase Auth integration with role-based access (user vs. admin).
+- **User Dashboard**: Personalized recommendations, watchlist management, favorites list.
+- **Admin Dashboard**: Content moderation queue, basic analytics (user sign-ups, review counts), user management.
+- **Film Catalog**: CRUD for film records, search/filter by genre, year, rating.
+- **Reviews & Ratings**: Submit, edit, delete reviews; display average rating and review list.
+- **AI Services**:
+  - **Recommendations** endpoint (`POST /api/recommendations`).
+  - **News Summarization** endpoint (`POST /api/summarize`).
+  - **Moderation** middleware for reviews (`POST /api/reviews`).
+- **UI Components**: shadcn/ui library customized for Apple design, Tailwind utilities, Framer Motion animations.
+- **Theming**: next-themes for dark/light mode with user preference persistence.
+- **Data Layer**: Drizzle ORM schemas for users, sessions, films, reviews, likes, watchlists.
+- **Containerization**: Dockerfiles for frontend and backend, `docker-compose.yml` for local development.
 
 ## 5. Tech Stack & Tools
 
-- **Framework**: Next.js (App Router) for file-based routing, SSR/SSG, and API routes.
-- **Language**: TypeScript for type safety.
-- **UI Library**: React 18 for component-based UI.
-- **Styling**: Plain CSS via `globals.css` (global reset) and `theme.css` (sectional styling). Can easily migrate to CSS Modules or Tailwind in the future.
-- **Backend**: Node.js runtime provided by Next.js API routes.
-- **Password Hashing**: bcrypt (npm package).
-- **Session/JWT**: NextAuth.js or custom JWT logic (to be decided in implementation).
-- **IDE & Dev Tools**: VS Code with ESLint, Prettier extensions. Optionally, Cursor.ai for AI-assisted coding.
-
----
+- Frontend: React 19 + TypeScript, Vite, Tailwind CSS v4, shadcn/ui, Framer Motion, next-themes.
+- Backend: Node.js (v20+), Express.js, TypeScript.
+- Authentication: Supabase Auth (email/password, OAuth).
+- Database: PostgreSQL hosted on Supabase, managed with Drizzle ORM.
+- AI Integration: Google Gemini API (for recommendations, summarization, moderation).
+- Containerization & Deployment: Docker, docker-compose; target platforms: Railway/Render.
+- Testing (Later): Vitest for unit tests, Playwright or Cypress for E2E.
+- Dev Tools: VSCode with Cursor/Windsurf (optional), GitHub Actions for CI/CD.
 
 ## 6. Non-Functional Requirements
 
-- **Performance**: Initial page load under 200 ms on a standard broadband connection. API responses under 300 ms.
+- **Performance**: 
+  - Page load time < 1 second on 3G simulated network.
+  - API response time < 200 ms for core endpoints under normal load.
 - **Security**:
-  - HTTPS only in production.
-  - Proper CORS, CSRF protection for API routes.
-  - Secure password storage (bcrypt with salt).
-  - No credentials or secrets checked into version control.
-- **Scalability**: Structure must support adding database integration, caching layers, and advanced auth flows without rewiring core app.
-- **Usability**: Forms should give real-time feedback on invalid input. Layout must be responsive (mobile > 320 px).
-- **Maintainability**: Code must adhere to TypeScript strict mode. Linting & formatting enforced by ESLint/Prettier.
-
----
+  - Use HTTPS for all traffic.
+  - Secure storage of API keys via environment variables.
+  - Input validation and sanitization (prevent XSS, SQL injection).
+- **Compliance**: Basic GDPR compliance (data deletion on request, privacy policy link).
+- **Usability**:
+  - Responsive design (mobile/desktop).
+  - WCAG 2.1 AA–level accessibility for key interactions.
+- **Reliability**: 99% uptime for core services.
 
 ## 7. Constraints & Assumptions
 
-- **No Database**: Dashboard uses only `data.json`; real database integration is deferred.
-- **Node Version**: Requires Node.js >= 14.
-- **Next.js Version**: Built on Next.js 13+ App Router.
-- **Authentication**: Assumes availability of bcrypt or NextAuth.js at implementation time.
-- **Hosting**: Targets serverless or Node.js-capable hosting (e.g., Vercel, Netlify).
-- **Browser Support**: Modern evergreen browsers; no IE11 support required.
-
----
+- **Dependencies**:
+  - Google Gemini API availability and rate-limit constraints.
+  - Supabase free-tier limits (e.g., row count, concurrent connections).
+  - Docker runtime installed on developer machines.
+- **Assumptions**:
+  - Film data will be seeded manually or via scripts—no external film API integration in v1.
+  - Users have modern browsers (Chrome, Firefox, Safari) supporting ES2022.
+  - Admin roles are assigned manually (no self-service role upgrade).
 
 ## 8. Known Issues & Potential Pitfalls
 
-- **Static Data Limitation**: `data.json` is only for demo. A real API or database will be needed to avoid stale data.
-  *Mitigation*: Define a clear interface for data fetching so swapping to a live endpoint is trivial.
-
-- **Global CSS Conflicts**: Using global styles can lead to unintended overrides.
-  *Mitigation*: Plan to migrate to CSS Modules or utility-first CSS in Phase 2.
-
-- **API Route Ambiguity**: Single `/api/auth/route.ts` handling both sign-up and sign-in could get complex.
-  *Mitigation*: Clearly branch on HTTP method (`POST /register` vs. `POST /login`) or split into separate files.
-
-- **Lack of Testing**: No test suite means regressions can slip in.
-  *Mitigation*: Build a minimal Jest + React Testing Library setup in an early iteration.
-
-- **Error Handling Gaps**: Client and server must handle edge cases (network failures, malformed input).
-  *Mitigation*: Define a standard error response schema and show user-friendly messages.
+- **API Rate Limits**: Gemini API may throttle requests—implement exponential backoff and caching for recommendations.
+- **Database Connection Pooling**: Supabase’s free tier limits connections—use a pooler or limit concurrent requests.
+- **Docker Image Size**: Large Node modules can bloat images—use multi-stage builds to keep images lean.
+- **Schema Migrations**: Drizzle ORM migrations are new—ensure migrations run smoothly across environments.
+- **Authentication Switch-Over**: Replacing Better Auth with Supabase Auth requires careful testing of session flows and token refresh.
 
 ---
 
-This PRD should serve as the single source of truth for the AI model or any developer generating the next set of technical documents: Tech Stack Doc, Frontend Guidelines, Backend Structure, App Flow, File Structure, and IDE Rules. It contains all functional and non-functional requirements with no ambiguity, enabling seamless downstream development.
+This PRD lays out a clear, concrete plan for FilmPulse AI’s first release. All functional and non-functional requirements, along with constraints and potential pitfalls, are documented to guide AI-driven subsequent deliverables (Tech Stack Document, Frontend Guidelines, Backend Structure, etc.) without ambiguity.

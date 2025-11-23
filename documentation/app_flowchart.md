@@ -1,14 +1,15 @@
 flowchart TD
-  Start[Landing Page]
-  SignUpPage[Sign Up Page]
-  SignInPage[Sign In Page]
-  AuthAPI[Authentication API Endpoint]
-  DashboardPage[Dashboard Page]
-  Start -->|Select Sign Up| SignUpPage
-  Start -->|Select Sign In| SignInPage
-  SignUpPage -->|Submit Credentials| AuthAPI
-  SignInPage -->|Submit Credentials| AuthAPI
-  AuthAPI -->|Success| DashboardPage
-  AuthAPI -->|Error| SignUpPage
-  AuthAPI -->|Error| SignInPage
-  DashboardPage -->|Click Logout| Start
+  Start --> A[Landing Page]
+  A --> B{User Logged In?}
+  B -->|No| C[Login Page]
+  B -->|Yes| D[Browse Films]
+  C --> E[Authenticate]
+  E --> B
+  D --> F[Film Details]
+  F --> G[Submit Review]
+  G --> H{AI Moderation}
+  H -->|Approved| I[Store Review]
+  H -->|Rejected| J[Show Rejection]
+  I --> K[Update UI]
+  J --> K
+  K --> End[End]

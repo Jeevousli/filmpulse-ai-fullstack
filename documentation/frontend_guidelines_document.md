@@ -1,180 +1,187 @@
 # Frontend Guideline Document
 
-This document explains, in simple terms, how the frontend of the `codeguide-starter` project is structured, styled, and built. Anyone—technical or not—can read this and understand which tools are used, how components fit together, and what practices keep the app fast, reliable, and easy to maintain.
-
----
+This document lays out the frontend setup, design rules, and tools for the FilmPulse AI project. It’s written in everyday language so anyone can understand how the pieces fit together and why we chose them.
 
 ## 1. Frontend Architecture
 
-**Core Frameworks and Libraries**
-- **Next.js (App Router)**: A React-based framework that provides file-based routing, server-side rendering (SSR), static site generation (SSG), and built-in API endpoints all in one project.
-- **React 18**: The library for building user interfaces using components and hooks.
-- **TypeScript**: A superset of JavaScript that adds static types, helping catch errors early and making the code easier to understand and refactor.
+**Frameworks and Libraries**
+- **React 19 + TypeScript**: Our core UI library, giving us component-driven development with strong type safety.
+- **Vite**: A fast build tool and development server, reducing reload times and speeding up compilation.
+- **Tailwind CSS v4**: A utility-first approach to styling, letting us build custom designs without writing large custom CSS files.
+- **shadcn/ui**: A set of prebuilt, accessible components based on Tailwind. We customize these to match our Apple-style design.
+- **next-themes**: Manages light/dark mode toggles and persists user preferences.
+- **Framer Motion**: Adds smooth animations and micro-interactions.
 
-**How It’s Organized**
-- The `app/` folder holds all pages and layouts. Each URL path corresponds to a folder:
-  - `/app/sign-in` and `/app/sign-up` for authentication pages.
-  - `/app/dashboard` for the protected user area.
-  - API routes live under `/app/api/auth/route.ts`.
-- Each route folder contains:
-  - `page.tsx` (the UI for that page)
-  - `layout.tsx` (wrapping structure, like headers or sidebars)
-  - Styles (e.g., `theme.css` in the dashboard).
+**Scalability and Maintainability**
+- Splitting UI into small, reusable React components keeps code easy to read and extend.
+- TypeScript ensures that changes in one part of the app surface errors early, reducing bugs as the codebase grows.
+- Tailwind’s utility classes and shadcn/ui components enforce consistent styles across screens.
 
-**Why This Works**
-- **Scalability**: Adding new pages or features means creating new folders with their own layouts and pages. You don’t have to touch a central router file.
-- **Maintainability**: Code is separated by feature. Backend logic (API routes) lives alongside the frontend code for that feature, reducing context-switching.
-- **Performance**: Next.js pre-renders pages where possible and splits code by route, so users download only what’s needed.
+**Performance**
+- Vite’s on-demand file serving and fast hot updates speed up development.
+- Code splitting via dynamic imports and React.lazy helps load only what each page needs.
+- Tailwind’s built-in tree-shaking removes unused CSS in production.
 
 ---
 
 ## 2. Design Principles
 
-1. **Usability**: Forms give instant feedback. Buttons and links are clearly labeled.
-2. **Accessibility**: Semantic HTML, proper color contrast, and focus outlines ensure people using screen readers or keyboards can navigate easily.
-3. **Responsiveness**: Layouts adapt from mobile (320px) up to large desktop screens. CSS media queries ensure content resizes and stacks neatly.
-4. **Consistency**: Shared global layout and styling mean pages look and feel like part of the same app.
+1. **Usability**: Every control, button, and form is designed to be obvious and easy to use. We prefer clear labels, simple layouts, and quick feedback.
 
-**How We Apply Them**
-- Form fields use `aria-*` attributes and visible labels.
-- Error messages appear inline under inputs.
-- Navigation elements (header, sidebar) appear in every layout.
-- Breakpoints at 480px, 768px, and 1024px guide responsive adjustments.
+2. **Accessibility**: All components meet WCAG AA standards. We use semantic HTML, ARIA roles, and clear focus outlines to ensure keyboard and screen-reader compatibility.
+
+3. **Responsiveness**: The layout adapts to all device sizes. We use mobile-first breakpoints in Tailwind (sm, md, lg, xl) and fluid grids to guarantee a smooth experience on phones, tablets, and desktops.
+
+4. **Apple-Style Aesthetic**: Inspired by the Apple Design System, we apply:
+   - **Glassmorphism**: Soft, semi-transparent panels with subtle blur.
+   - **Rounded Corners**: Corner radii of 8px or 12px for panels and buttons.
+   - **Spacing**: Generous white space around elements to reduce clutter.
+
+These principles are woven into each component. For example, cards have an 8px border radius, a frosted-glass background, and high-contrast text for readability.
 
 ---
 
 ## 3. Styling and Theming
 
 **Approach**
-- **Global Styles (`globals.css`)**: Resets, base typography, and common utility classes.
-- **Section Styles (`theme.css` in dashboard)**: Styles specific to the dashboard area (colors, layouts).
-- We follow a **BEM-inspired naming** for classes when writing new CSS to avoid conflicts and keep selectors clear.
-
-**Visual Style**: Modern flat design with subtle shadows for depth. Clear spacing and large touch targets on mobile.
-
-**Color Palette**
-- **Primary Blue**: #1E90FF  (buttons, highlights)
-- **Secondary Navy**: #2C3E50  (header, sidebar background)
-- **Accent Cyan**: #00CEC9  (links, hover states)
-- **Neutral Light**: #F8F9FA  (page backgrounds)
-- **Neutral Dark**: #2D3436  (text, icons)
-
-**Font**
-- **Inter** (sans-serif): Clean, modern, highly legible on screens. Fallback to system fonts like `-apple-system, BlinkMacSystemFont, sans-serif`.
+- We use Tailwind CSS for utility classes (e.g., `p-4`, `bg-white/80`, `backdrop-blur`) rather than writing large CSS files.
+- No additional CSS frameworks or preprocessors—just Tailwind’s plugin ecosystem.
 
 **Theming**
-- To keep a consistent look, all colors and font sizes are defined in CSS variables in `globals.css`:
-  ```css
-  :root {
-    --color-primary: #1E90FF;
-    --color-secondary: #2C3E50;
-    --color-accent: #00CEC9;
-    --color-bg: #F8F9FA;
-    --color-text: #2D3436;
-    --font-family: 'Inter', sans-serif;
-  }
-  ```
-- Components consume these variables for backgrounds, borders, and text.
+- `next-themes` toggles between light and dark modes by swapping CSS variables at runtime.
+- We define our colors in `tailwind.config.ts` under `theme.extend.colors` for consistent usage.
+
+**Style and Look**
+- Glassmorphism panels: semi-transparent backgrounds (`bg-white/40` or `bg-gray-900/40`) plus `backdrop-blur-md`.
+- Flat, layered elements: subtle shadows (`shadow-lg`), overlapping cards for depth.
+
+**Color Palette**
+- **Primary**: #007AFF (iOS blue)
+- **Secondary**: #FF9500 (iOS orange)
+- **Accent**: #34C759 (iOS green)
+- **Background Light**: #F2F2F7
+- **Background Dark**: #1C1C1E
+- **Surface Light**: #FFFFFF (with 80% opacity on glass panels)
+- **Surface Dark**: #2C2C2E (with 60% opacity on dark glass)
+- **Text Light**: #000000
+- **Text Dark**: #FFFFFF
+
+**Fonts**
+- System font stack to match Apple’s look: 
+  `font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;`
+- Base font size: 16px, with a line-height of 1.5 for readability.
 
 ---
 
 ## 4. Component Structure
 
-**File Layout**
-- `/app` (top-level folder)
-  - `layout.tsx`: Global wrapper (nav, footer).
-  - `page.tsx`: Landing or redirect logic.
-  - `/sign-in`, `/sign-up`, `/dashboard`, `/api/auth`
-    - Each has its own `layout.tsx` and `page.tsx`.
-- **Common Components**: Put reusable UI pieces (buttons, inputs, cards) into a `/components` folder at the project root.
+**Directory Layout**
+```
+/src
+  /components
+    /ui        ← shadcn/ui components (Button, Card, Input)
+    /layout    ← shared layout components (Header, Footer, Sidebar)
+    /common    ← smaller custom pieces (Avatar, Loader, Rating)
+  /hooks       ← custom React hooks (useTheme, useUser)
+  /context     ← Context providers for Auth, Theme, etc.
+  /pages       ← React Router pages (Home, Film, Profile)
+  /services    ← API clients and utility functions
+```
 
-**Reusability & Encapsulation**
-- Components are self-contained: each has its own styles (class names scoped to BEM) and behavior.
-- Shared logic (e.g., API calls) lives in `/lib` or `/hooks` so pages import only what they need.
+**Reusability**
+- Each component does one thing and can be used anywhere (e.g., `<Card>`, `<GlassPanel>`).
+- We follow the “single responsibility” principle: if a component grows too big, we split it into smaller ones.
+- Naming conventions: PascalCase for components (`FilmCard.tsx`), camelCase for hooks (`useAuth.ts`).
 
 **Benefits**
-- **Easier Maintenance**: Fix a bug in one button component, and it updates everywhere.
-- **Better Team Collaboration**: Developers can own specific components or pages without stepping on each other’s code.
+- A clear folder structure helps developers find code and add new features quickly.
+- Component-based architecture reduces duplication: updating one `<Button>` updates every button in the app.
 
 ---
 
 ## 5. State Management
 
-**Current Approach**
-- **Local State**: React `useState` and `useEffect` for form values, loading flags, and error messages.
-- **Server State**: Fetch data (e.g., dashboard JSON) directly in page components or using React Server Components.
+**Local UI State**
+- For simple, local state (form inputs, toggle states), we use React’s `useState` and `useReducer`.
 
-**Sharing State**
-- **React Context**: A simple auth context (`AuthContext`) holds the user’s session info, login/logout methods, and makes it available to any component.
-  - Located in `/context/AuthContext.tsx`.
+**Global/App State**
+- **Context API**: Manages authenticated user data, theme settings, and other cross-cutting concerns.
+  - Example: `<AuthProvider>` exposes `user`, `login()`, `logout()` via `useAuth()`.
 
-**Future Growth**
-- If complexity grows (deeply nested data, multiple user roles), consider:
-  - **Redux Toolkit** or **Zustand** for centralized state.
-  - Query libraries like **React Query** or **SWR** for caching and re-fetch logic.
+**Server State**
+- **TanStack Query (React Query)**: Handles fetching, caching, and updating remote data (films, reviews, recommendations).
+  - Benefits: Automatic caching, background refetching, and query invalidation.
+
+This combination keeps our code simple while providing powerful data-loading capabilities and shared state where needed.
 
 ---
 
 ## 6. Routing and Navigation
 
-**Routing Library**
-- Built into **Next.js App Router**. Each folder under `/app` becomes a route automatically.
-- Layouts (`layout.tsx`) and pages (`page.tsx`) are colocated for that route.
+**Library**
+- **React Router v6** manages client-side routing.
 
-**Protected Pages**
-- The dashboard’s `layout.tsx` checks for a valid session (via cookie or context). If missing, it issues a server-side redirect to `/sign-in`.
+**Structure**
+```jsx
+<BrowserRouter>
+  <MainLayout>
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/film/:id" element={<FilmPage />} />
+      <Route
+        path="/dashboard/*"
+        element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}
+      />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  </MainLayout>
+</BrowserRouter>
+```
 
-**Navigation Structure**
-- **Header**: Present in global layout with the app logo and conditional Sign In/Sign Out links.
-- **Sidebar**: Included in `dashboard/layout.tsx` with links to dashboard sections (expandable in future).
+**Navigation Patterns**
+- A top or side navigation bar built with our `<NavLink>` component.
+- Protected routes use an `AuthContext` to redirect unauthenticated users to the login page.
 
 ---
 
 ## 7. Performance Optimization
 
-1. **Code Splitting**: Next.js automatically breaks code by route. Users only load JS needed for the current page.
-2. **Lazy Loading**: For large components (charts, maps), wrap with `next/dynamic` to load them only when needed.
-3. **Image Optimization**: Use Next.js `<Image>` component to serve responsive, compressed images.
-4. **Caching**:
-   - Static assets (CSS, fonts) use long cache headers.
-   - API responses can be cached or ISR (Incremental Static Regeneration) applied.
-5. **Minification & Compression**: Next.js production builds automatically minify JS and CSS, and enable Brotli/Gzip on the CDN.
+1. **Code Splitting**: Use `React.lazy` and `Suspense` to load big pages or components only when needed.
+2. **Dynamic Imports**: Load utility libraries (e.g., charting) on demand.
+3. **Image Optimization**: Serve appropriately sized images (using `<img srcSet>` or an external CDN).
+4. **Tailwind Purge**: Remove unused CSS classes in production builds.
+5. **Cache and Prefetch**: Preload next-page data with React Query’s `prefetchQuery` to speed up navigation.
+6. **Memoization**: Use `React.memo`, `useMemo`, and `useCallback` to avoid unnecessary re-renders.
 
-These steps ensure fast page loads and smooth interactions.
+These strategies ensure our app feels snappy, even as we add more features.
 
 ---
 
 ## 8. Testing and Quality Assurance
 
 **Unit Tests**
-- **Jest** + **React Testing Library** for components and utility functions.
-- Example: test that the Sign In form shows an error message when fields are empty.
+- **Vitest + React Testing Library**: Test individual components and hooks for correct rendering and behavior.
 
 **Integration Tests**
-- Combine multiple components and hooks; test API calls with **msw** (Mock Service Worker).
+- Simulate how multiple components work together (e.g., form input → API call → UI update).
 
-**End-to-End (E2E) Tests**
-- **Cypress** or **Playwright** to simulate real user flows: signing up, logging in, and viewing the dashboard.
+**End-to-End Tests (E2E)**
+- **Playwright** or **Cypress**: Automate key user journeys such as login, browsing films, and submitting reviews.
 
-**Linting & Formatting**
-- **ESLint** enforces code style and catches common bugs.
-- **Prettier** applies consistent formatting.
-- **Git Hooks** (via Husky) run linting/tests before each commit.
-
-**Continuous Integration (CI)**
-- **GitHub Actions** runs tests and lint on each pull request, preventing regressions.
+**Linting and Formatting**
+- **ESLint** with `eslint-plugin-react` and `eslint-plugin-jsx-a11y` for code style and accessibility checks.
+- **Prettier** for consistent code formatting.
+- **Husky** + **lint-staged** to run tests and linters before each commit.
 
 ---
 
 ## 9. Conclusion and Overall Frontend Summary
 
-The `codeguide-starter` frontend is built on modern, well-established tools—Next.js, React, and TypeScript—and follows clear principles around usability, accessibility, and maintainability. Its file-based structure, component-driven approach, and CSS-variable theming keep things organized and consistent.
+FilmPulse AI’s frontend is a modern, well-organized React+TypeScript application built with Vite, Tailwind CSS, and shadcn/ui. Key highlights:
+- **Scalable architecture** with small, reusable components and strong typing.
+- **Polished, accessible design** following Apple’s glassmorphic, rounded-corner aesthetic.
+- **Robust state and data management** using Context API and TanStack Query.
+- **Fast, responsive user experience** through code-splitting, image optimization, and caching.
+- **Comprehensive testing** to ensure reliability and prevent regressions.
 
-Key takeaways:
-- **Scalable Structure**: Add new features by creating new folders under `app/` without touching a central router.
-- **Component Reuse**: Shared UI pieces live in one place, making updates quick and error-free.
-- **Simple Styling**: Global and section-specific CSS, underpinned by CSS variables, ensures a unified look.
-- **Smooth Performance**: Next.js automatic optimizations plus best practices like lazy loading and caching.
-- **Quality Assurance**: A testing plan that covers unit, integration, and E2E scenarios, enforced by CI.
-
-With these guidelines, any developer coming into the project can understand how the pieces fit together, how to follow existing patterns, and how to keep the app fast, reliable, and easy to grow.
+By following these guidelines, developers can maintain a consistent look and feel, add features quickly, and keep the codebase healthy and performant as FilmPulse AI grows.
